@@ -182,6 +182,19 @@ For a demo of Prisma's mech interp features, including the visualizations below 
 
 <img src="assets/images/direct logit attribution.png" width="600">
 
+**MLP neuron sensitivity atlas (KPSA)**
+
+[KPSA](https://arxiv.org/abs/2610.12737) ranks the MLP neurons whose parameters an output (by default the logit margin of the predicted class) is most sensitive to on a new image, without a backward pass for that image. The atlas measures exact per-image sensitivities on a set of source images once and transfers them to new images through a kernel in a query space (the model's own CLS representation by default, or any encoder such as DINOv2).
+
+```python
+from vit_prisma.prisma_tools.kpsa import KPSA, mlp_neuron_sensitivity
+
+atlas = KPSA(model).fit(source_images)            # tensor or DataLoader; one backward pass per batch
+profile = atlas.sensitivity(images)               # [batch, n_layers, d_mlp], forward only, sums to 1
+scores, layers, neurons = atlas.top_neurons(images, k=37)
+exact = mlp_neuron_sensitivity(model, images)     # the backpropagation reference
+```
+
 **Emoji logit lens**
 
 <div style="display: flex; align-items: center;">
